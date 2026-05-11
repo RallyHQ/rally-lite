@@ -1,14 +1,20 @@
-version: '3.6'
 services:
   postgres:
-    image: postgres:14
+    image: postgres:16
     ports:
-      - 4321:5432
+      - '4321:5432'
     restart: always
     volumes:
       - pgdata:/var/lib/postgresql/data
     environment:
-      POSTGRES_PASSWORD: ${PGPASSWORD}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-postgres}
+      POSTGRES_DB: rally_lite
       POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d rally_lite']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
 volumes:
   pgdata:
