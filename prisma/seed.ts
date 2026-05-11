@@ -1,45 +1,35 @@
-import 'reflect-metadata';
 import { PrismaClient, StudyStatus } from '@prisma/client';
-import faker from 'faker';
+import { faker } from '@faker-js/faker';
 
 const prisma = new PrismaClient();
 
 const NUMBER_OF_USERS = 4;
+const NUMBER_OF_STUDIES = 1000;
 
-const studyStatus = [
+const studyStatuses: StudyStatus[] = [
   StudyStatus.DRAFT,
   StudyStatus.COMPLETED,
   StudyStatus.PUBLISHED,
 ];
 
-const data = Array.from({
-  length: NUMBER_OF_USERS,
-}).map((_, index) => {
-  const firstName = faker.name.firstName();
-  const lastName = faker.name.lastName();
-  return {
-    id: `${index}`,
-    name: `${firstName} ${lastName}`,
-    accountId: '1',
-  };
-});
+const users = Array.from({ length: NUMBER_OF_USERS }).map((_, index) => ({
+  id: `${index}`,
+  name: `${faker.person.firstName()} ${faker.person.lastName()}`,
+  accountId: '1',
+}));
 
 async function main() {
-  // create users
-  await prisma.user.createMany({
-    data,
-  });
+  await prisma.user.createMany({ data: users });
 
-  // create mock studies
   await Promise.all(
-    Array.from({ length: 1000 }).map(() =>
+    Array.from({ length: NUMBER_OF_STUDIES }).map(() =>
       prisma.study.create({
         data: {
-          ownerId: `${Math.floor(Math.random() * 4)}`,
+          ownerId: `${Math.floor(Math.random() * NUMBER_OF_USERS)}`,
           name: `Research about ${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
           participantCount: Math.floor(Math.random() * 1000),
-          status: studyStatus[Math.floor(Math.random() * 3)],
-          createdAt: faker.date.recent(365),
+          status: studyStatuses[Math.floor(Math.random() * studyStatuses.length)],
+          createdAt: faker.date.recent({ days: 365 }),
         },
       })
     )

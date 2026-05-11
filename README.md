@@ -1,35 +1,64 @@
 # Rally Lite
 
-Rally Lite is a mini version of the real Rally! We're going to use this project to go through a coding exercise to simulate what day to day feature development at Rally would look like
+Rally Lite is the starter repo for Rally's **Product Engineer take-home assessment**. It's a mini slice of Rally — a Studies page you'll build out using AI coding tools of your choice.
 
-## Getting Started
+The brief, rubric, deliverables, and review-call structure live in the assessment doc you were sent. **Read that first.** This README only covers getting the app running.
 
-### Required Software
+## Required software
 
-Before getting started, you'll want to make sure you have the following software installed on your computer:
+- **Node 22+** (use `nvm use` to pick up `.nvmrc`)
+- **Docker** — used to run Postgres locally. ([install guide](https://docs.docker.com/get-docker/))
+- An IDE / editor of your choice.
 
-- Node >= 14
-- Docker
-  - We use docker to run Postgres for this app
-  - You can follow Docker's installation guide [here](https://docs.docker.com/get-docker/)
-  - Instead of installing docker, you can also point Rally Lite to a local postgres DB using the .env file
-- An IDE or Text Editor. We'd strongly recommend VS Code for this exercise.
+## Setup
 
-### Setting up
-
-Once node and Docker have been installed, you can clone down this repo to open the folder in your IDE.
-
-First, create an `.env` file in the root directory of the project. Then, if you're planning to use docker, copy the contents from the `.env.sample` into the `.env` file.
-
-Next to set up the dev environement, you'll want to run the following commands from the root directory of the project:
-
-```console
-  yarn install
-  yarn db:up        # kicks off postgres in a docker container
-  yarn prisma:seed  # seeds the DB with initial data
-  yarn dev          # kicks off the server on port 3000
+```bash
+nvm use
+npm install
+cp .env.example .env
+npm run db:up         # docker compose + prisma migrate deploy (waits on pg_isready)
+npm run prisma:seed   # 4 users + 1000 studies
+npm run dev           # http://localhost:3000
 ```
 
-After running `yarn dev`, you should be able to go to `http://localhost:3000` to see Rally Lite running.
+You should now see Rally Lite at <http://localhost:3000> with the placeholder Studies scaffolding rendered.
 
-That's all for now!
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Next dev server |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run type-check` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run db:up` / `npm run db:down` | Bring Postgres up / down |
+| `npm run prisma:seed` | Seed users + studies |
+| `npm run prisma:reset` | Drop + re-migrate + re-seed |
+| `npm run prisma:gen` | Regenerate Prisma client |
+
+## Troubleshooting
+
+- **Port 4321 already in use** — another Postgres is running there. Either stop it, or change the port mapping in `docker-compose.yml` and update `DATABASE_URL` in `.env` to match.
+- **`npm run db:up` looks stuck** — the `--wait` flag is blocking on the Postgres healthcheck. Give it ~10s. If it times out, run `docker compose logs postgres` to see what's going on.
+- **`public.User` does not exist** when seeding — your DB hasn't been migrated yet, usually because of a stale Postgres volume. Run `npm run db:down && npm run db:up && npm run prisma:seed` for a clean slate.
+- **Prisma client out of date** — run `npm run prisma:gen`.
+
+## Where things live
+
+```
+src/
+  app/                  # App Router — pages + route handlers
+    page.tsx            # Studies page (start here)
+    layout.tsx          # Root layout
+    api/                # Route handlers
+  components/           # Reusable React components
+  lib/                  # Pure helpers (prisma client, classNames, ...)
+  styles/globals.css    # Tailwind entrypoint
+prisma/
+  schema.prisma         # User + Study models
+  seed.ts               # Demo data
+docs/decisions/         # ADRs (your Part 3 lands here)
+AGENTS.md               # Open this if you're using an AI coding agent
+```
+
+That's all. Start with `src/app/page.tsx`.

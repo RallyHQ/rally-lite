@@ -1,18 +1,29 @@
-import React from 'react';
-import { User } from '@prisma/client';
+'use client';
+
+/**
+ * ⚠️  Intentional scaffolding from the original live-coding exercise.
+ *
+ * The mock `people` table, the static pagination buttons, and the search input below
+ * are visual references for the layout you should build — they are not working code.
+ *
+ * Replace this component with a real Studies table backed by `GET /api/studies`,
+ * plus a reusable `<Pagination />` component. See the take-home brief and AGENTS.md.
+ */
+
 import {
-  SearchIcon,
+  MagnifyingGlassIcon,
   ChevronRightIcon,
   ChevronLeftIcon,
-} from '@heroicons/react/outline';
-import prisma from '../lib/prisma';
-import Layout from '../components/Layout';
+} from '@heroicons/react/24/outline';
 
-type Props = {
-  user: User;
+type ScaffoldRow = {
+  name: string;
+  title: string;
+  email: string;
+  role: string;
 };
 
-const people = [
+const people: ScaffoldRow[] = [
   {
     name: 'Lindsay Walton',
     title: 'Front-end Developer',
@@ -21,32 +32,23 @@ const people = [
   },
 ];
 
-/**
-  
-  Example of fetching data client side:
- 
-  fetch('api/users')
-    .then((res) => res.json())
-    .then((users: User[]) => {
-      setUsers(users);
-      setIsLoading(false);
-    });
+// === Reference: client-side fetch patterns (delete once you build the real thing) ===
+//
+//   fetch('/api/users')
+//     .then((res) => res.json())
+//     .then((users: User[]) => { /* ... */ });
+//
+//   fetch('/api/users', {
+//     method: 'POST',
+//     headers: { 'Content-Type': 'application/json' },
+//     body: JSON.stringify(payload),
+//   });
+//
+// ===================================================================================
 
-  Example of posting data client side:
-
-  fetch('/api/users', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(objectWithData),
-  })
-
- */
-
-const IndexPage = ({ user }: Props) => {
+export default function StudiesScaffold() {
   return (
-    <Layout user={user}>
+    <>
       <div className="mb-4">
         <label
           htmlFor="search"
@@ -56,7 +58,10 @@ const IndexPage = ({ user }: Props) => {
         </label>
         <div className="mt-1 relative rounded-md shadow-sm w-80">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <SearchIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+            <MagnifyingGlassIcon
+              className="h-5 w-5 text-gray-400"
+              aria-hidden="true"
+            />
           </div>
           <input
             type="text"
@@ -149,6 +154,7 @@ const IndexPage = ({ user }: Props) => {
               aria-label="Pagination"
             >
               <button
+                type="button"
                 onClick={() => {}}
                 className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
               >
@@ -156,18 +162,21 @@ const IndexPage = ({ user }: Props) => {
                 <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
               </button>
               <button
+                type="button"
                 aria-current="page"
                 className="z-10 bg-indigo-50 border-indigo-500 text-indigo-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium"
               >
                 1
               </button>
               <button
+                type="button"
                 onClick={() => {}}
                 className="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium"
               >
                 2
               </button>
               <button
+                type="button"
                 onClick={() => {}}
                 className="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
               >
@@ -177,24 +186,28 @@ const IndexPage = ({ user }: Props) => {
                 ...
               </span>
               <button
+                type="button"
                 onClick={() => {}}
                 className="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
               >
                 8
               </button>
               <button
+                type="button"
                 onClick={() => {}}
                 className="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium"
               >
                 9
               </button>
               <button
+                type="button"
                 onClick={() => {}}
                 className="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium"
               >
                 10
               </button>
               <button
+                type="button"
                 onClick={() => {}}
                 className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
               >
@@ -205,18 +218,6 @@ const IndexPage = ({ user }: Props) => {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
-};
-
-export async function getServerSideProps() {
-  const res = await fetch('http://localhost:3000/api/user');
-  const user = await res.json();
-  return {
-    props: {
-      user,
-    },
-  };
 }
-
-export default IndexPage;
